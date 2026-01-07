@@ -1,0 +1,56 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int       @id @default(autoincrement())
+  username  String    @unique
+  password  String
+  // relasi ke peminjaman
+  peminjaman borrow[]
+}
+
+model inventory {
+  id        Int       @id @default(autoincrement())
+  name      String
+  category  String
+  location  String
+  quantity  Int
+  // relasi ke peminjaman
+  peminjaman borrow[]
+}
+
+model borrow {
+  id            Int       @id @default(autoincrement())
+  user_Id       Int
+  item_Id       Int
+  borrow_Date   DateTime
+  return_Date   DateTime?
+  status        String    @default("dipinjam") // status: dipinjam / dikembalikan
+
+  // relasi
+  user   User   @relation(fields: [user_Id], references: [id])
+  barang inventory @relation(fields: [item_Id], references: [id])
+}
+
+model Penggunaan {
+  id             Int       @id @default(autoincrement())
+  startDate      DateTime
+  endDate        DateTime
+  groupBy        String
+  group          String
+  totalBorrowed  Int
+  totalReturned  Int
+  itemsInUse     Int
+}
